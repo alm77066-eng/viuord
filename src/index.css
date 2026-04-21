@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Tajawal", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Tajawal", "Space Grotesk", sans-serif;
+  --font-mono: "Space Grotesk", monospace;
+  
+  --color-bg-primary: #050508;
+  --color-bg-secondary: #0a0a12;
+  --color-bg-sidebar: #020204;
+  --color-accent-red: #ff3e3e;
+  --color-accent-gold: #ffcc33;
+  --color-accent-purple: #8b5cf6;
+  --color-accent-teal: #2dd4bf;
+  
+  --shadow-premium: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-red-glow: 0 0 40px rgba(255, 62, 62, 0.2);
+  --radius-premium: 2rem;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+    background-color: var(--color-bg-primary);
+  }
+
+  body {
+    @apply bg-bg-primary text-slate-200 font-sans antialiased selection:bg-accent-red/30 selection:text-white min-h-screen text-right;
+    direction: rtl;
+    overflow-x: hidden;
+    max-width: 100%;
+    position: relative;
+    box-sizing: border-box;
+  }
+  
+  /* Custom Dark Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-sidebar);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 2px solid var(--color-bg-sidebar);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent-red);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight text-white;
+  }
+
+  * {
+    @apply border-white/5;
+  }
+}
+
+/* Fix for oversized elements and fluid typography */
+@layer utilities {
+  .fluid-text-4xl {
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+  }
+  .fluid-text-6xl {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+  }
+  .fluid-icon {
+    width: clamp(24px, 4vw, 48px);
+    height: clamp(24px, 4vw, 48px);
+  }
+  .fluid-icon-lg {
+    width: clamp(40px, 6vw, 80px);
+    height: clamp(40px, 6vw, 80px);
+  }
+  .responsive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 30vw, 300px), 1fr));
+    gap: 1.5rem;
+  }
+  .responsive-grid-sm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(clamp(140px, 20vw, 200px), 1fr));
+    gap: 1rem;
+  }
+}
+
+/* Custom Notifications styling */
+.notification-container {
+  @apply fixed top-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-3 w-[calc(100%-3rem)] max-w-md;
+}
+
+.notification {
+  @apply bg-bg-sidebar/90 backdrop-blur-xl border border-white/10 p-5 rounded-3xl shadow-2xl flex items-center gap-4;
+}
+
+@utility glass {
+  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-premium;
+}
+
+@utility glass-3d {
+  @apply bg-gradient-to-br from-white/[0.08] to-transparent backdrop-blur-3xl border border-white/10 shadow-premium;
+}
+
+@utility glass-card {
+  @apply bg-white/[0.04] backdrop-blur-lg border border-white/[0.08] transition-all duration-500 hover:bg-white/[0.07] hover:border-white/[0.15];
+}
+
+@utility premium-gradient-red {
+  background: linear-gradient(135deg, #ff3e3e 0%, #991b1b 100%);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 30px rgba(255, 62, 62, 0.4);
+}
+
+@utility text-gradient-gold {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-accent-gold via-white to-accent-gold bg-[length:200%_auto] animate-gradient;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-12px) rotate(1deg); }
+}
+
+@utility animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@utility animate-gradient {
+  animation: gradient 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@utility skeleton-shimmer {
+  @apply relative overflow-hidden bg-white/5;
+  &::after {
+    @apply absolute inset-0 content-[''];
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+}
+
+@layer utilities {
+  .clip-path-slant {
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .mask-radial-fade {
+    mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
+  }
+}

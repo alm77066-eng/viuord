@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and wallet information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "coins": { "type": "number", "description": "Current balance of virtual coins" },
+        "referralCode": { "type": "string", "description": "Unique code for inviting others" },
+        "referredBy": { "type": "string", "description": "UID of the user who invited this user" },
+        "invitedCount": { "type": "number", "description": "Number of users invited" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "email", "coins", "role"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Video summary request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["movie", "series"] },
+        "name": { "type": "string" },
+        "episode": { "type": "string" },
+        "duration": { "type": "number", "description": "Requested duration in minutes" },
+        "cost": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "in-progress", "completed"] },
+        "downloadUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "name", "duration", "cost", "status"]
+    },
+    "TopUp": {
+      "title": "TopUp",
+      "description": "Balance recharge request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "amount": { "type": "number", "description": "Real currency amount" },
+        "coins": { "type": "number", "description": "Coins to be added" },
+        "screenshotUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "coins", "screenshotUrl", "status"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Support ticket",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "message": { "type": "string" },
+        "reply": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "message", "status"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Referral claim for reward",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "newUserUid": { "type": "string" },
+        "newUserName": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["newUserUid", "newUserName", "referralCode", "status"]
+    },
+    "ShareTask": {
+      "title": "Share Task",
+      "description": "User shared the site on groups for reward",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "screenshotsCount": { "type": "number" },
+        "screenshotUrls": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rewardCoins": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "adminNotes": { "type": "string" }
+      },
+      "required": ["userId", "screenshotUrls", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Video summary orders"
+    },
+    "/topups/{topupId}": {
+      "schema": "TopUp",
+      "description": "Balance recharge requests"
+    },
+    "/complaints/{complaintId}": {
+      "schema": "Complaint",
+      "description": "Support tickets"
+    },
+    "/referrals/{referralId}": {
+      "schema": "Referral",
+      "description": "Referral claims"
+    },
+    "/shareTasks/{taskId}": {
+      "schema": "ShareTask",
+      "description": "Sharing tasks for rewards"
+    }
+  }
+}

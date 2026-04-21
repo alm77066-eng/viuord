@@ -1,0 +1,131 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Fields: uid, username, email, coins, referralCode, referredBy, invitedCount, role, createdAt
+    //
+    // Collection: orders
+    // Fields: id, userId, type, name, episode, duration, cost, status, downloadUrl, createdAt
+    //
+    // Collection: topups
+    // Fields: id, userId, amount, coins, screenshotUrl, status, createdAt
+    //
+    // Collection: complaints
+    // Fields: id, userId, message, reply, status, createdAt
+    //
+    // Collection: referrals
+    // Fields: id, newUserUid, newUserName, referralCode, status, createdAt
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "mehv237@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'username', 'email', 'coins', 'role']) &&
+             data.username is string && data.username.size() > 0 && data.username.size() < 50 &&
+             data.email is string && data.coins is number &&
+             data.role in ['user', 'admin'];
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'type', 'name', 'duration', 'cost', 'status']) &&
+             data.userId == request.auth.uid &&
+             data.type in ['movie', 'series'] &&
+             data.duration is number && data.duration >= 5 && data.duration <= 180 &&
+             data.status in ['pending', 'in-progress', 'completed'];
+    }
+
+    function isValidTopUp(data) {
+      return data.keys().hasAll(['userId', 'amount', 'coins', 'screenshotUrl', 'status']) &&
+             data.userId == request.auth.uid &&
+             data.amount is number && data.amount > 0 &&
+             data.status == 'pending';
+    }
+
+    function isValidComplaint(data) {
+      return data.keys().hasAll(['userId', 'message', 'status']) &&
+             data.userId == request.auth.uid &&
+             data.message is string && data.message.size() > 0 &&
+             data.status == 'open';
+    }
+
+    function isValidReferral(data) {
+      return data.keys().hasAll(['newUserUid', 'newUserName', 'referralCode', 'status']) &&
+             data.newUserUid == request.auth.uid &&
+             data.status == 'pending';
+    }
+
+    function isValidShareTask(data) {
+      return data.keys().hasAll(['userId', 'screenshotUrls', 'status']) &&
+             data.userId == request.auth.uid &&
+             data.screenshotUrls is list &&
+             data.status == 'pending';
+    }
+
+    // Rules
+    match /test/connection {
+      allow read: if isAuthenticated();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && 
+                      (request.resource.data.role == 'user' || (request.resource.data.role == 'admin' && request.auth.token.email == "mehv237@gmail.com"));
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.role == resource.data.role && request.resource.data.coins == resource.data.coins) ||
+        isAdmin()
+      );
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidOrder(request.resource.data);
+      allow update: if isAdmin();
+    }
+
+    match /topups/{topupId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidTopUp(request.resource.data);
+      allow update: if isAdmin();
+    }
+
+    match /complaints/{complaintId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidComplaint(request.resource.data);
+      allow update: if isAdmin();
+    }
+
+    match /referrals/{referralId} {
+      allow read: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAuthenticated() && isValidReferral(request.resource.data);
+      allow update: if isAdmin();
+    }
+
+    match /shareTasks/{taskId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && isValidShareTask(request.resource.data);
+      allow update: if isAdmin();
+    }
+  }
+}
